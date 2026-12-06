@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pr-verify-incident-agent"
+version = "1.0.0"
+description = "Execution-verified CI/CD PR test bot and read-only FastMCP incident diagnostics agent."
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.35.0",
+    "fastapi>=0.115.0",
+    "fastmcp>=2.0.0",
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+    "pydantic>=2.9.0",
+    "pytest>=8.3.0",
+    "tenacity>=9.0.0",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

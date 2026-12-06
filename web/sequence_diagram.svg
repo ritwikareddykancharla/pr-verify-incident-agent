@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 560" width="1320" height="560">
+  <defs>
+    <marker id="ex-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#cbd5e1" stroke-width="0.65" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1320" height="560" rx="8" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1320" height="560" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Execution Gate &amp; Hop-Capped Incident Diagnostics — Sequence Flow</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Workflow 1 (PR Silent Filter Invariant) + Workflow 2 (Read-Only FastMCP Correlation, Zero Autonomous Mutations)</text>
+  <path d="M 25.7 89.2 Q 109.1 89.3 194.7 89.3 Q 201.7 90.5 202.1 99.2 Q 202.0 110.8 202.3 123.2 Q 203.1 131.7 193.7 132.5 Q 109.1 132.4 26.9 131.6 Q 19.2 132.1 18.7 123.9 Q 17.7 110.4 16.7 97.2 Q 19.3 90.1 25.9 91.1" fill="#ECFEFF" stroke="#0891B2" stroke-width="2"/>
+  <text x="110" y="116" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">CI / On-Call</text>
+  <line x1="110" y1="134" x2="110" y2="528" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 275.9 88.8 Q 359.0 91.2 444.6 90.7 Q 451.8 91.1 451.1 98.0 Q 451.1 109.9 451.1 124.5 Q 451.8 133.2 444.4 131.0 Q 360.3 131.7 275.0 131.7 Q 269.1 133.3 268.4 123.8 Q 268.1 111.9 267.0 99.2 Q 267.9 88.8 276.6 90.6" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
+  <text x="360" y="116" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">FastMCP Server</text>
+  <line x1="360" y1="134" x2="360" y2="528" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 536.7 90.3 Q 619.8 88.9 703.0 89.1 Q 711.1 89.0 711.2 98.2 Q 712.7 111.8 712.9 123.0 Q 712.9 131.2 702.8 131.4 Q 620.2 130.8 535.2 131.7 Q 528.9 131.7 527.8 123.7 Q 526.9 112.0 529.1 98.6 Q 527.7 89.8 535.5 90.4" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
+  <text x="620" y="116" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Claude Haiku 4.5</text>
+  <line x1="620" y1="134" x2="620" y2="528" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 806.6 88.9 Q 890.5 89.5 974.7 90.6 Q 982.6 89.7 981.8 99.2 Q 983.0 110.8 983.1 122.8 Q 981.4 132.5 973.5 131.9 Q 889.0 133.1 805.8 131.4 Q 799.3 132.9 797.1 123.7 Q 798.5 112.0 798.3 98.6 Q 797.2 89.6 805.2 88.7" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+  <text x="890" y="116" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Pytest Sandbox</text>
+  <line x1="890" y1="134" x2="890" y2="528" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 1081.5 91.3 Q 1164.2 90.4 1248.1 90.4 Q 1257.4 90.7 1258.0 97.3 Q 1258.0 110.6 1256.7 123.0 Q 1257.1 130.7 1248.5 132.5 Q 1165.7 131.1 1081.8 131.8 Q 1072.2 132.7 1073.6 123.9 Q 1073.1 111.3 1073.4 98.7 Q 1073.7 89.2 1079.7 88.9" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+  <text x="1165" y="116" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Operator / PR</text>
+  <line x1="1165" y1="134" x2="1165" y2="528" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="28" y="148" width="1264" height="24" rx="4" fill="#E0F2FE" stroke="#0891B2" stroke-width="1.2"/>
+  <text x="42" y="164" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12" font-weight="700" fill="#0369A1">WORKFLOW 1 — EXECUTION-VERIFIED PR TEST BOT (SILENT FILTER INVARIANT)</text>
+  <path d="M 110.0 198.0 Q 233.3 196.1 360.0 198.0" fill="none" stroke="#0891B2" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="-1.9" y="175.1" width="470.4" height="20" rx="4" fill="#F8FAFC" stroke="#0891B2" stroke-width="1.1"/><text x="233.3" y="189.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0891B2">1. get_pr_diff + read_changed_file + list_repo_tests (READ_ONLY)</text>
+  <path d="M 360.0 236.0 Q 488.2 235.2 620.0 236.0" fill="none" stroke="#0284C7" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="249.5" y="214.2" width="477.5" height="20" rx="4" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.1"/><text x="488.2" y="228.2" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0284C7">2. Prompt diff + full module -&gt; risk findings + candidate pytests</text>
+  <path d="M 620.0 274.0 Q 756.9 274.5 890.0 274.0" fill="none" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="546.5" y="253.5" width="420.7" height="20" rx="4" fill="#F8FAFC" stroke="#15803D" stroke-width="1.1"/><text x="756.9" y="267.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#15803D">3. AST safety check + isolated subprocess `pytest -q` run</text>
+  <path d="M 890.0 312.0 Q 1028.3 312.3 1165.0 312.0" fill="none" stroke="#B45309" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="810.9" y="291.3" width="434.9" height="20" rx="4" fill="#F8FAFC" stroke="#B45309" stroke-width="1.1"/><text x="1028.3" y="305.3" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#B45309">4. Discard broken drafts silently; post ONLY verified tests</text>
+  <rect x="28" y="340" width="1264" height="24" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="1.2"/>
+  <text x="42" y="356" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12" font-weight="700" fill="#92400E">WORKFLOW 2 — READ-ONLY INCIDENT DIAGNOSTICS OVER FASTMCP (MAX 6 HOPS, HUMAN APPROVAL REQUIRED)</text>
+  <path d="M 110.0 392.0 Q 233.8 390.4 360.0 392.0" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="-40.5" y="369.4" width="548.5" height="20" rx="4" fill="#F8FAFC" stroke="#0369A1" stroke-width="1.1"/><text x="233.8" y="383.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">5. list_recent_commits + error_rate + query_structured_logs + deps (4 hops)</text>
+  <path d="M 110.0 430.0 Q 236.5 429.6 360.0 430.0" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="33.2" y="408.6" width="406.5" height="20" rx="4" fill="#F8FAFC" stroke="#0369A1" stroke-width="1.1"/><text x="236.5" y="422.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">6. get_commit_diff(suspect_sha) x2 (&lt;= 6 hops hard cap)</text>
+  <path d="M 360.0 468.0 Q 491.2 467.1 620.0 468.0" fill="none" stroke="#0284C7" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="248.9" y="446.1" width="484.6" height="20" rx="4" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.1"/><text x="491.2" y="460.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0284C7">7. Correlate deploy diff + log line IDs -&gt; IncidentDiagnosticBrief</text>
+  <path d="M 620.0 506.0 Q 891.8 507.5 1165.0 506.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="628.2" y="486.5" width="527.2" height="20" rx="4" fill="#F8FAFC" stroke="#DC2626" stroke-width="1.1"/><text x="891.8" y="500.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">8. Return commit SHA + cited log IDs + dry-run rollback (HUMAN APPROVAL)</text>
+</svg>

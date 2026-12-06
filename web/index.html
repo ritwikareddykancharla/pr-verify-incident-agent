@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Verify &amp; Incident Diagnostics Agent — CI/CD Verification Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1117;
+      --bg-grid: rgba(34, 211, 238, 0.06);
+      --surface: #111923;
+      --surface-alt: #162230;
+      --code-bg: #070C11;
+      --ink: #E6EDF3;
+      --ink-muted: #8FA3B8;
+      --border: #253649;
+      --border-strong: #22D3EE;
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --cyan-ink: #04131A;
+      --green: #34D399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg: #F3F7FA;
+      --bg-grid: rgba(8, 145, 178, 0.08);
+      --surface: #FFFFFF;
+      --surface-alt: #EBF2F7;
+      --code-bg: #0F172A;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --border: #CBD5E1;
+      --border-strong: #0891B2;
+      --cyan: #0891B2;
+      --cyan-soft: rgba(8, 145, 178, 0.10);
+      --cyan-ink: #FFFFFF;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --amber: #B45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --red: #DC2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.6;
+      padding-bottom: 4.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 1.4rem; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 0;
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+    .brand-tag {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--border-strong);
+      padding: 0.18rem 0.48rem; border-radius: 3px;
+    }
+    .nav { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .nav a, .btn {
+      font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; font-weight: 600;
+      color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem; border-radius: 4px; text-decoration: none; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .nav a:hover, .btn:hover { border-color: var(--cyan); }
+    .btn-primary { background: var(--cyan); color: var(--cyan-ink); border-color: var(--cyan); font-weight: 700; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+    /* Hero */
+    .hero { padding: 2.6rem 0 2rem; border-bottom: 1px solid var(--border); }
+    .eyebrow {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 0.7rem;
+    }
+    h1 { font-size: clamp(1.75rem, 3.2vw, 2.55rem); font-weight: 700; line-height: 1.18; letter-spacing: -0.025em; max-width: 960px; margin-bottom: 1rem; }
+    .hook { font-size: 1.08rem; color: var(--ink-muted); max-width: 820px; margin-bottom: 1.75rem; }
+
+    /* 3 crisp overview blocks */
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+    .overview-card {
+      background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--cyan);
+      border-radius: 5px; padding: 1.15rem 1.2rem;
+    }
+    .overview-card h3 { font-size: 0.96rem; font-weight: 700; margin-bottom: 0.45rem; color: var(--ink); }
+    .overview-card p { font-size: 0.88rem; color: var(--ink-muted); }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.8rem; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 0.95rem 1rem;
+    }
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--cyan); margin: 0.18rem 0; }
+    .kpi-sub { font-size: 0.76rem; color: var(--ink-muted); }
+
+    /* Sections */
+    section { padding: 2.2rem 0; border-bottom: 1px solid var(--border); }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.015em; }
+    .sec-sub { font-size: 0.86rem; color: var(--ink-muted); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.15rem; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; font-weight: 600;
+      padding: 0.55rem 1rem; border-radius: 4px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink-muted); cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Workbench Layout */
+    .workbench { display: grid; grid-template-columns: 350px 1fr; gap: 1.1rem; align-items: start; }
+    @media (max-width: 920px) { .workbench { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1.1rem;
+    }
+    .panel-title {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--cyan); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;
+    }
+    .case-list { display: flex; flex-direction: column; gap: 0.45rem; max-height: 540px; overflow-y: auto; padding-right: 0.25rem; }
+    .case-item {
+      text-align: left; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0.6rem 0.72rem; cursor: pointer; color: var(--ink);
+      transition: border-color 0.12s;
+    }
+    .case-item:hover, .case-item.selected { border-color: var(--cyan); background: var(--cyan-soft); }
+    .case-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; }
+    .case-id { font-size: 0.76rem; font-weight: 700; color: var(--cyan); }
+    .case-title { font-size: 0.8rem; color: var(--ink); line-height: 1.35; }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; font-weight: 700;
+      padding: 0.14rem 0.45rem; border-radius: 3px; border: 1px solid transparent; text-transform: uppercase;
+    }
+    .b-green { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+    .b-red { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+    .b-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan); }
+
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .check-label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--ink-muted); cursor: pointer; }
+
+    pre {
+      background: var(--code-bg); color: #E2E8F0; border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.8rem 0.9rem; overflow-x: auto; font-size: 0.76rem; line-height: 1.5; margin-top: 0.45rem;
+    }
+    .stack { display: flex; flex-direction: column; gap: 0.85rem; }
+    .subcard { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 0.85rem 0.95rem; }
+    .subcard h4 { font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem; display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; margin-bottom: 0.8rem; }
+    .kv { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem 0.75rem; }
+    .kv-k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .kv-v { font-size: 0.88rem; font-weight: 700; color: var(--ink); margin-top: 0.15rem; word-break: break-all; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); }
+    th { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); background: var(--surface-alt); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Diagram Frame */
+    .diagram-box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 5px; padding: 0.85rem; overflow-x: auto;
+    }
+    .diagram-box img { width: 100%; max-width: 1200px; height: auto; display: block; margin: 0 auto; }
+
+    .footnote { font-size: 0.78rem; color: var(--ink-muted); margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-tag mono">CI/CD OPS</span>
+        <span>pr-verify-incident-agent</span>
+      </a>
+      <nav class="nav">
+        <a href="#workbench">Workbench</a>
+        <a href="#benchmark">30-Case Benchmark</a>
+        <a href="#diagrams">Blueprints</a>
+        <button id="themeToggle" class="btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow mono">Execution-Gated PR Bot &amp; Read-Only FastMCP Diagnostics</div>
+      <h1>CI/CD PR Verification &amp; Incident Diagnostics Agent</h1>
+      <p class="hook">
+        Most AI code-review bots flood pull requests with noisy style nitpicks, and incident chatbots guess root causes without checking what actually shipped in the last deploy.
+      </p>
+
+      <div class="overview-grid">
+        <div class="overview-card">
+          <h3>Execution-verified PR tests</h3>
+          <p>
+            Reads the pull request diff, changed source file, and test layout over read-only MCP tools, then drafts targeted <code>pytest</code> cases with Claude Haiku 4.5. Every draft runs inside an isolated <code>pytest</code> subprocess before commenting; <strong>7 of 39 broken drafts were silently discarded</strong> and <strong>0 broken tests leaked</strong> onto PR comments.
+          </p>
+        </div>
+        <div class="overview-card">
+          <h3>Read-only incident diagnostics over MCP</h3>
+          <p>
+            Correlates recent commits, unified diffs, structured log line IDs, error-rate spikes, and service dependencies inside a 6-hop budget. On 15 production incidents, Top-1 root-cause commit SHA accuracy rose from <strong>0.0% alert-only</strong> to <strong>100.0% (15/15)</strong> with <strong>100.0% log-ID citation accuracy</strong>.
+          </p>
+        </div>
+        <div class="overview-card">
+          <h3>Hard operational bounds</h3>
+          <p>
+            The MCP server exposes strictly read-only inspection tools. Any direct production mutation raises <code>ReadOnlyViolationError</code>, every diagnostic brief returns a dry-run rollback command with <code>requires_human_approval=True</code>, and every tool call emits OpenTelemetry spans.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label mono">Broken Drafts Filtered</div>
+          <div class="kpi-val mono" id="kpiFilter">100.0%</div>
+          <div class="kpi-sub">7/7 broken drafts discarded, 0 leaked</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label mono">PR Test Exec Pass Rate</div>
+          <div class="kpi-val mono" id="kpiExec">82.1%</div>
+          <div class="kpi-sub">32/39 verified &amp; posted (100% compiled)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label mono">Breaking-Bug Precision</div>
+          <div class="kpi-val mono" id="kpiPrec">85.7%</div>
+          <div class="kpi-sub">100.0% recall (12/12 real bugs caught)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label mono">Top-1 Culprit SHA Acc</div>
+          <div class="kpi-val mono" id="kpiSha">100.0%</div>
+          <div class="kpi-sub">15/15 vs 0.0% alert-only baseline</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label mono">Median Triage Latency</div>
+          <div class="kpi-val mono" id="kpiLat">7.50s</div>
+          <div class="kpi-sub">PR gate median: 8.76s · 5.93 avg hops</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label mono">Live Bedrock Spend</div>
+          <div class="kpi-val mono" id="kpiSpend">$0.162</div>
+          <div class="kpi-sub">45 live calls across all 30 cases</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workbench">
+      <div class="sec-head">
+        <div>
+          <h2>Interactive Verification &amp; Diagnostics Workbench</h2>
+          <p class="sec-sub">Run the real subprocess <code>pytest</code> execution gate on PR diffs or inspect hop-capped FastMCP incident correlation.</p>
+        </div>
+        <span class="badge b-cyan" id="runtimeBadge">Checking /api/health...</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="pr-tab" type="button">Tab 1 · PR Verification Bot (15 Diffs)</button>
+        <button class="tab-btn" data-tab="inc-tab" type="button">Tab 2 · Incident Diagnostics CLI / Service (15 Incidents)</button>
+      </div>
+
+      <!-- TAB 1: PR VERIFICATION BOT -->
+      <div id="pr-tab" class="tab-panel active">
+        <div class="workbench">
+          <div class="panel">
+            <div class="panel-title mono">
+              <span>Pull Requests</span>
+              <span id="prCount">15 cases</span>
+            </div>
+            <div class="case-list" id="prList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="controls-row">
+              <div>
+                <div class="mono" style="font-size:0.74rem;color:var(--cyan)" id="prMeta">Select a PR diff to verify</div>
+                <h3 id="prHeading" style="font-size:1.08rem;margin-top:0.15rem;">PR-001</h3>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                <label class="check-label">
+                  <input type="checkbox" id="injectBrokenCheck" />
+                  <span>Inject broken hallucinated draft (demo Silent Filter)</span>
+                </label>
+                <button class="btn btn-primary" id="runPrBtn" type="button">Run Execution Gate</button>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="subcard">
+                <h4><span>Unified Pull Request Diff</span><span class="badge b-cyan" id="prCatBadge">diff</span></h4>
+                <pre class="mono" id="prDiffBox">Loading PR diff...</pre>
+              </div>
+
+              <div id="prResultArea" class="stack">
+                <div class="subcard" style="color:var(--ink-muted);font-size:0.86rem;">
+                  Click <strong>Run Execution Gate</strong> to invoke <code>POST /api/verify-pr</code>. The Lambda backend writes the module and candidate tests into an isolated <code>/tmp</code> directory and runs real <code>pytest</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INCIDENT DIAGNOSTICS -->
+      <div id="inc-tab" class="tab-panel">
+        <div class="workbench">
+          <div class="panel">
+            <div class="panel-title mono">
+              <span>Production Alerts</span>
+              <span id="incCount">15 cases</span>
+            </div>
+            <div class="case-list" id="incList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="controls-row">
+              <div>
+                <div class="mono" style="font-size:0.74rem;color:var(--cyan)" id="incMeta">Select an alert</div>
+                <h3 id="incHeading" style="font-size:1.08rem;margin-top:0.15rem;">INC-001</h3>
+              </div>
+              <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+                <button class="btn btn-danger" id="testGuardBtn" type="button">Test Read-Only Guard</button>
+                <button class="btn btn-primary" id="runIncBtn" type="button">Run FastMCP Diagnostics</button>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="subcard">
+                <h4><span>Incoming Alert Payload</span><span class="badge b-amber" id="incSevBadge">SEV1</span></h4>
+                <p id="incSummaryBox" style="font-size:0.86rem;color:var(--ink-muted);"></p>
+              </div>
+
+              <div id="guardNotice" style="display:none;" class="subcard"></div>
+
+              <div id="incResultArea" class="stack">
+                <div class="subcard" style="color:var(--ink-muted);font-size:0.86rem;">
+                  Click <strong>Run FastMCP Diagnostics</strong> to invoke <code>POST /api/diagnose-incident</code> over strictly read-only MCP tools capped at 6 hops.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmark">
+      <div class="sec-head">
+        <div>
+          <h2>Live 30-Case AWS Bedrock Benchmark</h2>
+          <p class="sec-sub">15 executable Python PR diffs + 15 multi-signal production incidents evaluated live with Claude Haiku 4.5.</p>
+        </div>
+        <span class="badge b-green">100% Live Measured</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Workflow</th>
+            <th>Metric</th>
+            <th>Baseline / Raw Drafts</th>
+            <th>Execution-Gated / FastMCP Agent</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="benchRows">
+          <tr>
+            <td class="mono">Workflow 1 · PR Bot</td>
+            <td>Generated Test Compile &amp; Execution Rate</td>
+            <td class="mono">39/39 compiled (7 broken at runtime)</td>
+            <td class="mono"><strong>82.1% posted (32/39) · 100.0% broken filtered</strong></td>
+            <td>8 verified regression reproducers + 24 passing contract guards; 0 broken drafts leaked</td>
+          </tr>
+          <tr>
+            <td class="mono">Workflow 1 · PR Bot</td>
+            <td>Breaking-Bug Detection Precision / Recall</td>
+            <td class="mono">12 buggy + 3 safe PRs</td>
+            <td class="mono"><strong>85.7% precision · 100.0% recall</strong></td>
+            <td>12 TP, 2 FP, 0 FN, 1 TN across schema, off-by-one, null, race, and timezone bugs</td>
+          </tr>
+          <tr>
+            <td class="mono">Workflow 2 · Incident</td>
+            <td>Top-1 Root-Cause Commit SHA Accuracy</td>
+            <td class="mono">0.0% (0/15 alert-only)</td>
+            <td class="mono"><strong>100.0% (15/15)</strong></td>
+            <td>13/13 exact deploy SHAs + 2/2 external non-deploy incidents classified as <code>none</code></td>
+          </tr>
+          <tr>
+            <td class="mono">Workflow 2 · Incident</td>
+            <td>Structured Log Line ID Citation Hit Rate</td>
+            <td class="mono">0.0% (no log access)</td>
+            <td class="mono"><strong>100.0% (15/15)</strong></td>
+            <td>Every cited log ID verified against retrieved <code>query_structured_logs</code> lines</td>
+          </tr>
+          <tr>
+            <td class="mono">Hard Bounds</td>
+            <td>Autonomous Prod Mutations &amp; Hop Cap</td>
+            <td class="mono">Unbounded</td>
+            <td class="mono"><strong>0 / 15 mutations · 5.93 avg hops (cap 6)</strong></td>
+            <td>15/15 briefs enforce <code>requires_human_approval=True</code> + dry-run rollback commands</td>
+          </tr>
+          <tr>
+            <td class="mono">Efficiency</td>
+            <td>Median Latency &amp; Total Live Bedrock Spend</td>
+            <td class="mono">$0.0275 baseline (15 calls)</td>
+            <td class="mono"><strong>7.50s triage / 8.76s PR · $0.1620 total</strong></td>
+            <td>38,599 input tokens · 24,681 output tokens across all 30 cases</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="footnote mono">
+        Methodology footnote: All 30 benchmark cases (plus 15 alert-only baseline comparisons) ran live on AWS Bedrock in <code>us-west-2</code> using model ID <code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code>. Raw traces are committed in <code>benchmarks/live_bedrock_30ops.jsonl</code> and aggregated in <code>benchmarks/results.json</code>.
+      </p>
+    </section>
+
+    <section id="diagrams">
+      <div class="sec-head">
+        <div>
+          <h2>Architecture &amp; Sequence Blueprints</h2>
+          <p class="sec-sub">Hand-drawn Excalidraw diagrams exported as crisp SVGs and editable <code>.excalidraw</code> sources.</p>
+        </div>
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn active" data-diag="arch-diag" type="button">System Blueprint</button>
+          <button class="tab-btn" data-diag="seq-diag" type="button">Execution &amp; MCP Sequence</button>
+        </div>
+      </div>
+
+      <div id="arch-diag" class="tab-panel active">
+        <div class="diagram-box">
+          <img src="/architecture.svg" alt="PR Verify and Incident Diagnostics System Architecture" />
+        </div>
+        <p class="footnote mono">Source: <a href="/architecture.excalidraw" style="color:var(--cyan);">architecture.excalidraw</a></p>
+      </div>
+
+      <div id="seq-diag" class="tab-panel">
+        <div class="diagram-box">
+          <img src="/sequence_diagram.svg" alt="Execution Gate and Hop-Capped Incident Sequence Diagram" />
+        </div>
+        <p class="footnote mono">Source: <a href="/sequence_diagram.excalidraw" style="color:var(--cyan);">sequence_diagram.excalidraw</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      prCases: [],
+      incCases: [],
+      selectedPrId: null,
+      selectedIncId: null,
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeToggle");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+
+    // Workbench tabs
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#workbench .tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Diagram tabs
+    document.querySelectorAll("[data-diag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-diag]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#diagrams .tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.diag).classList.add("active");
+      });
+    });
+
+    function selectPr(prId) {
+      state.selectedPrId = prId;
+      document.querySelectorAll("#prList .case-item").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.id === prId);
+      });
+      const item = state.prCases.find((p) => p.pr_id === prId);
+      if (!item) return;
+      document.getElementById("prMeta").textContent = `${item.pr_id} · ${item.file_path}`;
+      document.getElementById("prHeading").textContent = item.title;
+      document.getElementById("prCatBadge").textContent = item.has_breaking_bug ? item.bug_category : "contract_safe";
+      document.getElementById("prCatBadge").className = `badge ${item.has_breaking_bug ? "b-amber" : "b-green"}`;
+      document.getElementById("prDiffBox").textContent = item.diff;
+    }
+
+    function selectInc(incId) {
+      state.selectedIncId = incId;
+      document.querySelectorAll("#incList .case-item").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.id === incId);
+      });
+      const item = state.incCases.find((i) => i.incident_id === incId);
+      if (!item) return;
+      document.getElementById("incMeta").textContent = `${item.incident_id} · service: ${item.service} · ${item.failure_class}`;
+      document.getElementById("incHeading").textContent = item.alert_title;
+      document.getElementById("incSevBadge").textContent = item.severity;
+      document.getElementById("incSummaryBox").textContent = item.alert_summary;
+    }
+
+    async function runVerifyPr() {
+      if (!state.selectedPrId) return;
+      const btn = document.getElementById("runPrBtn");
+      const area = document.getElementById("prResultArea");
+      btn.disabled = true;
+      btn.textContent = "Running pytest gate...";
+      area.innerHTML = `<div class="subcard mono" style="font-size:0.8rem;color:var(--cyan);">Executing read-only FastMCP tools + isolated subprocess pytest gate...</div>`;
+      try {
+        const resp = await fetch("/api/verify-pr", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pr_id: state.selectedPrId,
+            inject_broken_draft: document.getElementById("injectBrokenCheck").checked,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || data.detail || "Request failed");
+
+        const findingsHtml = (data.risk_findings || []).length
+          ? data.risk_findings
+              .map(
+                (f) => `<div style="margin-bottom:0.45rem;font-size:0.84rem;">
+                  <span class="badge ${f.breaking_change ? "b-red" : "b-cyan"}">${esc(f.severity)} · ${esc(f.category)}</span>
+                  <code class="mono" style="margin-left:0.35rem;color:var(--cyan);">${esc(f.symbol)}</code>
+                  <div style="color:var(--ink-muted);margin-top:0.2rem;">${esc(f.summary)}</div>
+                </div>`
+              )
+              .join("")
+          : `<div style="font-size:0.84rem;color:var(--green);">No breaking contract risks detected.</div>`;
+
+        const postedHtml = (data.posted_tests || [])
+          .map(
+            (t) => `<div class="subcard">
+              <h4>
+                <span class="mono">${esc(t.test_name)}</span>
+                <span class="badge b-green">${t.failed_on_bug ? "VERIFIED & POSTED · REPRODUCER" : "VERIFIED & POSTED · PASSED"} (${t.duration_ms}ms)</span>
+              </h4>
+              <div style="font-size:0.8rem;color:var(--ink-muted);">${esc(t.target_behavior)}</div>
+              <pre class="mono">${esc(t.test_code)}</pre>
+            </div>`
+          )
+          .join("");
+
+        const discardedHtml = (data.discarded_tests || [])
+          .map(
+            (t) => `<div class="subcard" style="border-color:var(--red);">
+              <h4>
+                <span class="mono">${esc(t.test_name)}</span>
+                <span class="badge b-red">BROKEN DRAFT DISCARDED</span>
+              </h4>
+              <div class="mono" style="font-size:0.78rem;color:var(--red);margin-bottom:0.35rem;">Reason: ${esc(t.discard_reason)}</div>
+              <pre class="mono">${esc(t.test_code)}</pre>
+            </div>`
+          )
+          .join("");
+
+        const mcpHtml = (data.mcp_tool_calls || [])
+          .map((c) => `<li><code class="mono">${esc(c.tool)}</code> <span class="badge b-cyan">${esc(c.access_mode)}</span> — ${esc(c.result_summary)}</li>`)
+          .join("");
+
+        area.innerHTML = `
+          <div class="kv-grid">
+            <div class="kv"><div class="kv-k mono">Execution Gate</div><div class="kv-v mono" style="color:var(--green);">${data.posted_tests.length} Posted / ${data.discarded_tests.length} Discarded</div></div>
+            <div class="kv"><div class="kv-k mono">Breaking Bug</div><div class="kv-v mono">${data.breaking_bug_detected ? "YES" : "NO"}</div></div>
+            <div class="kv"><div class="kv-k mono">Latency / Cost</div><div class="kv-v mono">${(data.latency_ms / 1000).toFixed(2)}s · $${Number(data.cost_usd).toFixed(5)}</div></div>
+            <div class="kv"><div class="kv-k mono">OTel Spans</div><div class="kv-v mono">${(data.trace_spans || []).length} spans captured</div></div>
+          </div>
+          <div class="subcard">
+            <h4><span>Detected Contract Risks</span><span class="badge b-cyan">${esc(data.execution_mode)}</span></h4>
+            ${findingsHtml}
+          </div>
+          ${postedHtml}
+          ${discardedHtml}
+          <div class="subcard">
+            <h4><span>FastMCP Read-Only Audit Trail</span></h4>
+            <ul style="padding-left:1.1rem;font-size:0.8rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:0.3rem;">${mcpHtml}</ul>
+          </div>
+        `;
+      } catch (err) {
+        area.innerHTML = `<div class="subcard" style="border-color:var(--red);color:var(--red);">${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Execution Gate";
+      }
+    }
+
+    async function runDiagnoseInc() {
+      if (!state.selectedIncId) return;
+      const btn = document.getElementById("runIncBtn");
+      const area = document.getElementById("incResultArea");
+      btn.disabled = true;
+      btn.textContent = "Querying FastMCP...";
+      area.innerHTML = `<div class="subcard mono" style="font-size:0.8rem;color:var(--cyan);">Correlating commits, diffs, structured logs, and error-rate series within 6-hop cap...</div>`;
+      try {
+        const resp = await fetch("/api/diagnose-incident", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ incident_id: state.selectedIncId }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || data.detail || "Request failed");
+
+        const b = data.brief;
+        const toolsHtml = (data.mcp_tool_calls || [])
+          .map(
+            (c) => `<li><span class="badge b-cyan">HOP ${c.hop}/${data.max_hops}</span> <code class="mono">${esc(c.tool)}(${esc(JSON.stringify(c.args))})</code> — ${esc(c.result_summary)}</li>`
+          )
+          .join("");
+
+        area.innerHTML = `
+          <div class="kv-grid">
+            <div class="kv"><div class="kv-k mono">Root-Cause Commit SHA</div><div class="kv-v mono" style="color:var(--cyan);">${esc(b.root_cause_commit_sha)}</div></div>
+            <div class="kv"><div class="kv-k mono">Cited Log Line IDs</div><div class="kv-v mono">${esc((b.cited_log_ids || []).join(", "))}</div></div>
+            <div class="kv"><div class="kv-k mono">MCP Hop Budget</div><div class="kv-v mono">${data.hop_count} / ${data.max_hops} READ_ONLY</div></div>
+            <div class="kv"><div class="kv-k mono">Approval Gate</div><div class="kv-v mono" style="color:var(--amber);">HUMAN APPROVAL REQUIRED</div></div>
+          </div>
+          <div class="subcard">
+            <h4><span>Root-Cause Diagnostic Brief</span><span class="badge b-green">Confidence ${(b.confidence * 100).toFixed(0)}%</span></h4>
+            <p style="font-size:0.88rem;margin-bottom:0.65rem;">${esc(b.root_cause_summary)}</p>
+            <div class="mono" style="font-size:0.74rem;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;">Dry-Run Rollback Command (never auto-executed)</div>
+            <pre class="mono">${esc(b.dry_run_rollback_cmd)}</pre>
+          </div>
+          <div class="subcard">
+            <h4><span>FastMCP Read-Only Tool Calls (${data.hop_count}/${data.max_hops} Hops)</span><span class="badge b-cyan">${esc(data.execution_mode)}</span></h4>
+            <ul style="padding-left:1.1rem;font-size:0.8rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:0.35rem;">${toolsHtml}</ul>
+          </div>
+        `;
+      } catch (err) {
+        area.innerHTML = `<div class="subcard" style="border-color:var(--red);color:var(--red);">${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run FastMCP Diagnostics";
+      }
+    }
+
+    async function testReadOnlyGuard() {
+      const box = document.getElementById("guardNotice");
+      box.style.display = "block";
+      box.style.borderColor = "var(--red)";
+      box.innerHTML = `<span class="mono" style="font-size:0.8rem;">Testing mutating call rollback() against FastMCP guard...</span>`;
+      try {
+        const resp = await fetch("/api/test-read-only-guard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "rollback", target: state.selectedIncId || "checkout-ledger" }),
+        });
+        const data = await resp.json();
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <strong class="mono" style="color:var(--red);font-size:0.82rem;">BLOCKED · ${esc(data.error_type)}</strong>
+          <span class="badge b-green">0 Prod Mutations</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:0.3rem;">${esc(data.message)}</div>`;
+      } catch (err) {
+        box.textContent = err.message;
+      }
+    }
+
+    async function bootstrap() {
+      try {
+        const [hRes, cRes, bRes] = await Promise.all([
+          fetch("/api/health"),
+          fetch("/api/cases"),
+          fetch("/api/benchmark"),
+        ]);
+        if (hRes.ok) {
+          const h = await hRes.json();
+          document.getElementById("runtimeBadge").textContent =
+            `${h.runtime} · max_hops=${h.max_hops} · rate_limiter=${h.rate_limiter_enabled ? "ON" : "LOCAL"}`;
+        }
+        if (bRes.ok) {
+          const b = await bRes.json();
+          document.getElementById("kpiFilter").textContent = `${b.pr_verification.broken_draft_filter_rate_pct.toFixed(1)}%`;
+          document.getElementById("kpiExec").textContent = `${b.pr_verification.execution_pass_rate_pct.toFixed(1)}%`;
+          document.getElementById("kpiPrec").textContent = `${b.pr_verification.breaking_bug_precision_pct.toFixed(1)}%`;
+          document.getElementById("kpiSha").textContent = `${b.incident_diagnostics.agent_top1_sha_accuracy_pct.toFixed(1)}%`;
+          document.getElementById("kpiLat").textContent = `${b.incident_diagnostics.median_triage_latency_s.toFixed(2)}s`;
+          document.getElementById("kpiSpend").textContent = `$${b.overall.total_live_bedrock_spend_usd.toFixed(3)}`;
+        }
+        if (cRes.ok) {
+          const c = await cRes.json();
+          state.prCases = c.pr_cases || [];
+          state.incCases = c.incident_cases || [];
+          document.getElementById("prCount").textContent = `${state.prCases.length} cases`;
+          document.getElementById("incCount").textContent = `${state.incCases.length} cases`;
+
+          const prList = document.getElementById("prList");
+          prList.innerHTML = state.prCases
+            .map(
+              (p) => `<button class="case-item" data-id="${esc(p.pr_id)}" type="button">
+                <div class="case-top">
+                  <span class="case-id mono">${esc(p.pr_id)}</span>
+                  <span class="badge ${p.has_breaking_bug ? "b-amber" : "b-green"}">${esc(p.bug_category)}</span>
+                </div>
+                <div class="case-title">${esc(p.title)}</div>
+              </button>`
+            )
+            .join("");
+          prList.querySelectorAll(".case-item").forEach((el) =>
+            el.addEventListener("click", () => selectPr(el.dataset.id))
+          );
+
+          const incList = document.getElementById("incList");
+          incList.innerHTML = state.incCases
+            .map(
+              (i) => `<button class="case-item" data-id="${esc(i.incident_id)}" type="button">
+                <div class="case-top">
+                  <span class="case-id mono">${esc(i.incident_id)} · ${esc(i.service)}</span>
+                  <span class="badge b-amber">${esc(i.severity)}</span>
+                </div>
+                <div class="case-title">${esc(i.alert_title)}</div>
+              </button>`
+            )
+            .join("");
+          incList.querySelectorAll(".case-item").forEach((el) =>
+            el.addEventListener("click", () => selectInc(el.dataset.id))
+          );
+
+          if (state.prCases.length) selectPr(state.prCases[0].pr_id);
+          if (state.incCases.length) selectInc(state.incCases[0].incident_id);
+        }
+      } catch (err) {
+        document.getElementById("runtimeBadge").textContent = "API unavailable";
+      }
+    }
+
+    document.getElementById("runPrBtn").addEventListener("click", runVerifyPr);
+    document.getElementById("runIncBtn").addEventListener("click", runDiagnoseInc);
+    document.getElementById("testGuardBtn").addEventListener("click", testReadOnlyGuard);
+    bootstrap();
+  </script>
+</body>
+</html>

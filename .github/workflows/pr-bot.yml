@@ -1,0 +1,62 @@
+name: PR Verification Bot (Execution-Gated Pytest)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "**.py"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-verify-gate:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect first changed Python module & diff
+        id: diff
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED_PY=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '*.py' | head -n 1 || true)
+          echo "changed_py=$CHANGED_PY" >> "$GITHUB_OUTPUT"
+          if [ -n "$CHANGED_PY" ]; then
+            git diff "$BASE_SHA" "$HEAD_SHA" -- "$CHANGED_PY" > /tmp/pr_change.diff
+          fi
+
+      - name: Run Execution-Verified PR Test Bot (silently discards broken drafts)
+        if: steps.diff.outputs.changed_py != '' && env.AWS_ACCESS_KEY_ID != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION || 'us-west-2' }}
+        run: |
+          python3 -m backend.app.cli verify-pr \
+            --diff-file /tmp/pr_change.diff \
+            --source-file "${{ steps.diff.outputs.changed_py }}" \
+            --live \
+            --markdown > /tmp/pr_comment.md
+          cat /tmp/pr_comment.md
+
+      - name: Post execution-verified comment to PR
+        if: steps.diff.outputs.changed_py != '' && env.AWS_ACCESS_KEY_ID != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        run: |
+          if [ -s /tmp/pr_comment.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/pr_comment.md
+          fi

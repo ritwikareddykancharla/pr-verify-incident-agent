@@ -1,0 +1,82 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "pr-verify-incident-agent",
+  "elements": [
+    {
+      "id": "lane_0",
+      "type": "rectangle",
+      "x": 18,
+      "y": 90,
+      "width": 184,
+      "height": 42,
+      "strokeColor": "#0891B2",
+      "backgroundColor": "#ECFEFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 634923
+    },
+    {
+      "id": "lane_1",
+      "type": "rectangle",
+      "x": 268,
+      "y": 90,
+      "width": 184,
+      "height": 42,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 816780
+    },
+    {
+      "id": "lane_2",
+      "type": "rectangle",
+      "x": 528,
+      "y": 90,
+      "width": 184,
+      "height": 42,
+      "strokeColor": "#0284C7",
+      "backgroundColor": "#F0F9FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 685102
+    },
+    {
+      "id": "lane_3",
+      "type": "rectangle",
+      "x": 798,
+      "y": 90,
+      "width": 184,
+      "height": 42,
+      "strokeColor": "#15803D",
+      "backgroundColor": "#DCFCE7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 372548
+    },
+    {
+      "id": "lane_4",
+      "type": "rectangle",
+      "x": 1073,
+      "y": 90,
+      "width": 184,
+      "height": 42,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 322439
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F8FAFC",
+    "gridSize": 24
+  },
+  "files": {}
+}

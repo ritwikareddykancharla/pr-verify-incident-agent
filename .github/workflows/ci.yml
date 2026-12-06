@@ -1,0 +1,36 @@
+name: CI — PR Verify & Incident Diagnostics Agent
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run offline pytest suite (including real subprocess execution gate)
+        run: pytest -v
+
+      - name: Verify 30-case live AWS Bedrock benchmark aggregation & invariants
+        run: python3 benchmarks/run_benchmark.py
+
+      - name: Validate web & diagram artifacts exist
+        run: |
+          test -s data/pr_cases_15.json
+          test -s data/incident_cases_15.json
+          test -s benchmarks/live_bedrock_30ops.jsonl
+          test -s benchmarks/results.json
+          test -s web/index.html
+          test -s web/architecture.svg
+          test -s web/sequence_diagram.svg

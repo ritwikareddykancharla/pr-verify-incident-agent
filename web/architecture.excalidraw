@@ -1,0 +1,376 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "pr-verify-incident-agent",
+  "elements": [
+    {
+      "id": "w1_in",
+      "type": "rectangle",
+      "x": 28,
+      "y": 98,
+      "width": 276,
+      "height": 146,
+      "strokeColor": "#0891B2",
+      "backgroundColor": "#ECFEFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 396923
+    },
+    {
+      "id": "w1_in_txt",
+      "type": "text",
+      "x": 42,
+      "y": 110,
+      "width": 248,
+      "height": 126,
+      "text": "1. PR Trigger & FastMCP Read\n\u2022 GitHub Actions PR / API webhook\n\u2022 get_pr_diff(pr_id)\n\u2022 read_changed_file(pr_id, path)\n\u2022 list_repo_tests(pr_id)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 82628
+    },
+    {
+      "id": "w1_llm",
+      "type": "rectangle",
+      "x": 366,
+      "y": 98,
+      "width": 280,
+      "height": 146,
+      "strokeColor": "#0284C7",
+      "backgroundColor": "#F0F9FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 280747
+    },
+    {
+      "id": "w1_llm_txt",
+      "type": "text",
+      "x": 380,
+      "y": 110,
+      "width": 252,
+      "height": 126,
+      "text": "2. Claude Haiku 4.5 Synthesizer\n\u2022 Flags breaking API/logic risks\n\u2022 Structured Pydantic PRRiskFinding\n\u2022 Drafts targeted pytest candidates\n\u2022 Rate-limited AWS Bedrock layer",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 69404
+    },
+    {
+      "id": "w1_gate",
+      "type": "rectangle",
+      "x": 708,
+      "y": 98,
+      "width": 284,
+      "height": 146,
+      "strokeColor": "#15803D",
+      "backgroundColor": "#DCFCE7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 279787
+    },
+    {
+      "id": "w1_gate_txt",
+      "type": "text",
+      "x": 722,
+      "y": 110,
+      "width": 256,
+      "height": 126,
+      "text": "3. Real Pytest Execution Gate\n\u2022 AST safety + isolated temp dir\n\u2022 Subprocess `pytest -q` execution\n\u2022 Silent filter discards broken drafts\n\u2022 Posts ONLY verified tests to PR",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 805935
+    },
+    {
+      "id": "w2_in",
+      "type": "rectangle",
+      "x": 28,
+      "y": 292,
+      "width": 276,
+      "height": 146,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 134629
+    },
+    {
+      "id": "w2_in_txt",
+      "type": "text",
+      "x": 42,
+      "y": 304,
+      "width": 248,
+      "height": 126,
+      "text": "4. Incident Alert & Hop Cap\n\u2022 SEV1/SEV2 alert intake API/CLI\n\u2022 FastMCP ci-incident-ops-mcp\n\u2022 Strict max_hops = 6 enforcement\n\u2022 OpenTelemetry span tracing",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 691799
+    },
+    {
+      "id": "w2_mcp",
+      "type": "rectangle",
+      "x": 366,
+      "y": 292,
+      "width": 280,
+      "height": 146,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 846722
+    },
+    {
+      "id": "w2_mcp_txt",
+      "type": "text",
+      "x": 380,
+      "y": 304,
+      "width": 252,
+      "height": 126,
+      "text": "5. Read-Only Deploy & Log Tools\n\u2022 list_recent_commits & commit_diff\n\u2022 query_structured_logs(svc, 15m)\n\u2022 get_error_rate_series(service)\n\u2022 get_service_dependencies(service)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 426834
+    },
+    {
+      "id": "w2_out",
+      "type": "rectangle",
+      "x": 708,
+      "y": 292,
+      "width": 284,
+      "height": 146,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 409387
+    },
+    {
+      "id": "w2_out_txt",
+      "type": "text",
+      "x": 722,
+      "y": 304,
+      "width": 256,
+      "height": 126,
+      "text": "6. Human-Gated Diagnostic Brief\n\u2022 Exact culprit commit SHA + log IDs\n\u2022 Dry-run rollback command only\n\u2022 requires_human_approval = True\n\u2022 Prod writes raise ReadOnlyError",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 278086
+    },
+    {
+      "id": "infra",
+      "type": "rectangle",
+      "x": 1052,
+      "y": 98,
+      "width": 264,
+      "height": 340,
+      "strokeColor": "#334155",
+      "backgroundColor": "#F1F5F9",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 702259
+    },
+    {
+      "id": "infra_txt",
+      "type": "text",
+      "x": 1066,
+      "y": 110,
+      "width": 236,
+      "height": 320,
+      "text": "7. Serverless AWS Edge\n\u2022 CloudFront CDN + OAC (TLS)\n\u2022 Private S3 static workbench\n\u2022 /api/* -> Lambda Python 3.12\n\u2022 Attached Bedrock rate-limiter\n\u2022 Layer v2 + DynamoDB table\n\u2022 $0 idle cost architecture\n\u2022 Real subprocess pytest in /tmp\n\u2022 OTel spans + JSON audit trail",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "seed": 750982
+    },
+    {
+      "id": "6677aedd",
+      "type": "arrow",
+      "x": 304,
+      "y": 171,
+      "width": 62,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          62,
+          0
+        ]
+      ],
+      "strokeColor": "#0891B2",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 137236
+    },
+    {
+      "id": "fd6ee2bc",
+      "type": "arrow",
+      "x": 646,
+      "y": 171,
+      "width": 62,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          62,
+          0
+        ]
+      ],
+      "strokeColor": "#0284C7",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 331536
+    },
+    {
+      "id": "3a84188b",
+      "type": "arrow",
+      "x": 992,
+      "y": 171,
+      "width": 60,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "strokeColor": "#15803D",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 9768
+    },
+    {
+      "id": "0138eae5",
+      "type": "arrow",
+      "x": 304,
+      "y": 365,
+      "width": 62,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          62,
+          0
+        ]
+      ],
+      "strokeColor": "#B45309",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 104838
+    },
+    {
+      "id": "bc7f1952",
+      "type": "arrow",
+      "x": 646,
+      "y": 365,
+      "width": 62,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          62,
+          0
+        ]
+      ],
+      "strokeColor": "#0369A1",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 278083
+    },
+    {
+      "id": "b0453619",
+      "type": "arrow",
+      "x": 992,
+      "y": 365,
+      "width": 60,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 72133
+    },
+    {
+      "id": "a3807295",
+      "type": "arrow",
+      "x": 506,
+      "y": 292,
+      "width": 0,
+      "height": 48,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -48
+        ]
+      ],
+      "strokeColor": "#334155",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "seed": 165410
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F8FAFC",
+    "gridSize": 24
+  },
+  "files": {}
+}

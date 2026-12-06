@@ -1,0 +1,15 @@
+services:
+  pr-verify-ops-api:
+    build: .
+    container_name: pr-verify-incident-agent
+    ports:
+      - "8000:8000"
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-west-2}
+      - USE_LIVE_BEDROCK=${USE_LIVE_BEDROCK:-0}
+      - PORTFOLIO_RATE_LIMIT_ENABLED=0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

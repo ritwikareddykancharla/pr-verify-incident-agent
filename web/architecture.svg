@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 470" width="1344" height="470">
+  <defs>
+    <marker id="ex-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#cbd5e1" stroke-width="0.65" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1344" height="470" rx="8" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1344" height="470" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">PR Verify &amp; Incident Diagnostics Agent — System Blueprint</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Architecture · Execution-Gated Pytest Bot, Hop-Capped Read-Only FastMCP &amp; Claude Haiku 4.5 on AWS Serverless</text>
+  <path d="M 38.4 96.7 Q 165.4 97.3 294.6 98.5 Q 305.1 96.9 303.8 106.7 Q 303.2 171.0 302.7 233.2 Q 304.4 244.1 293.2 244.2 Q 166.8 242.7 38.8 244.5 Q 27.6 243.1 29.2 233.6 Q 26.9 169.9 28.9 108.3 Q 28.8 98.6 38.1 99.3" fill="#ECFEFF" stroke="#0891B2" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="42" y="126" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">1. PR Trigger &amp; FastMCP Read</text>
+  <text x="42" y="152" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• GitHub Actions PR / API webhook</text>
+  <text x="42" y="173" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• get_pr_diff(pr_id)</text>
+  <text x="42" y="194" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• read_changed_file(pr_id, path)</text>
+  <text x="42" y="215" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• list_repo_tests(pr_id)</text>
+  <path d="M 376.1 98.9 Q 506.3 99.0 636.2 98.6 Q 644.8 97.3 645.4 106.9 Q 645.3 169.9 645.4 234.4 Q 645.6 243.6 635.2 243.4 Q 507.2 244.4 376.3 243.1 Q 366.6 243.1 365.7 235.3 Q 366.4 171.2 366.5 108.9 Q 366.7 97.3 374.7 97.5" fill="#F0F9FF" stroke="#0284C7" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="380" y="126" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">2. Claude Haiku 4.5 Synthesizer</text>
+  <text x="380" y="152" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Flags breaking API/logic risks</text>
+  <text x="380" y="173" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Structured Pydantic PRRiskFinding</text>
+  <text x="380" y="194" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Drafts targeted pytest candidates</text>
+  <text x="380" y="215" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Rate-limited AWS Bedrock layer</text>
+  <path d="M 717.2 99.2 Q 851.0 97.5 982.4 97.7 Q 993.1 97.9 991.4 107.3 Q 992.2 170.4 992.2 235.1 Q 991.7 243.2 983.3 244.0 Q 848.9 242.8 716.9 244.3 Q 708.8 243.8 706.8 233.7 Q 709.3 171.1 709.3 109.0 Q 706.7 98.6 718.5 98.1" fill="#DCFCE7" stroke="#15803D" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="722" y="126" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">3. Real Pytest Execution Gate</text>
+  <text x="722" y="152" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• AST safety + isolated temp dir</text>
+  <text x="722" y="173" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Subprocess `pytest -q` execution</text>
+  <text x="722" y="194" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Silent filter discards broken drafts</text>
+  <text x="722" y="215" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Posts ONLY verified tests to PR</text>
+  <path d="M 38.4 291.0 Q 165.8 291.9 295.2 293.0 Q 303.4 292.0 303.1 303.1 Q 305.0 364.5 304.4 428.3 Q 303.1 438.7 294.1 438.8 Q 166.1 436.7 37.5 436.7 Q 29.2 439.0 28.9 427.5 Q 26.8 366.0 29.2 300.9 Q 28.0 290.8 38.7 292.7" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="42" y="320" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">4. Incident Alert &amp; Hop Cap</text>
+  <text x="42" y="346" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• SEV1/SEV2 alert intake API/CLI</text>
+  <text x="42" y="367" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• FastMCP ci-incident-ops-mcp</text>
+  <text x="42" y="388" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Strict max_hops = 6 enforcement</text>
+  <text x="42" y="409" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• OpenTelemetry span tracing</text>
+  <path d="M 375.9 292.1 Q 505.4 293.0 635.8 291.2 Q 646.1 292.6 645.2 301.5 Q 647.3 365.4 645.8 428.0 Q 645.0 437.3 635.6 438.2 Q 505.3 437.2 374.8 438.4 Q 365.3 439.1 367.0 426.8 Q 365.3 365.5 365.2 301.0 Q 367.2 292.2 375.9 292.8" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="380" y="320" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">5. Read-Only Deploy &amp; Log Tools</text>
+  <text x="380" y="346" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• list_recent_commits &amp; commit_diff</text>
+  <text x="380" y="367" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• query_structured_logs(svc, 15m)</text>
+  <text x="380" y="388" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• get_error_rate_series(service)</text>
+  <text x="380" y="409" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• get_service_dependencies(service)</text>
+  <path d="M 717.2 290.9 Q 849.8 291.8 981.9 292.6 Q 992.5 293.3 990.9 301.7 Q 991.6 366.0 991.3 427.2 Q 991.9 437.8 981.4 437.3 Q 851.1 437.8 719.0 438.1 Q 706.8 439.3 708.9 429.3 Q 709.2 365.9 707.1 302.0 Q 707.2 291.7 716.8 291.7" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="722" y="320" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">6. Human-Gated Diagnostic Brief</text>
+  <text x="722" y="346" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Exact culprit commit SHA + log IDs</text>
+  <text x="722" y="367" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Dry-run rollback command only</text>
+  <text x="722" y="388" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• requires_human_approval = True</text>
+  <text x="722" y="409" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Prod writes raise ReadOnlyError</text>
+  <path d="M 1063.2 98.8 Q 1183.4 98.5 1306.6 98.8 Q 1316.4 98.0 1315.2 107.2 Q 1314.8 268.6 1314.8 427.5 Q 1314.8 437.9 1307.1 438.1 Q 1182.8 438.0 1062.9 436.8 Q 1050.8 439.0 1051.7 429.2 Q 1052.2 268.2 1050.8 106.9 Q 1052.4 98.2 1061.5 97.4" fill="#F1F5F9" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="1066" y="126" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">7. Serverless AWS Edge</text>
+  <text x="1066" y="152" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• CloudFront CDN + OAC (TLS)</text>
+  <text x="1066" y="173" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Private S3 static workbench</text>
+  <text x="1066" y="194" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• /api/* -&gt; Lambda Python 3.12</text>
+  <text x="1066" y="215" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Attached Bedrock rate-limiter</text>
+  <text x="1066" y="236" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Layer v2 + DynamoDB table</text>
+  <text x="1066" y="257" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• $0 idle cost architecture</text>
+  <text x="1066" y="278" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Real subprocess pytest in /tmp</text>
+  <text x="1066" y="299" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• OTel spans + JSON audit trail</text>
+  <path d="M 304.0 171.0 Q 334.3 170.1 366.0 171.0" fill="none" stroke="#0891B2" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="290.8" y="146.1" width="87.0" height="20" rx="4" fill="#F8FAFC" stroke="#0891B2" stroke-width="1.1"/><text x="334.3" y="160.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0891B2">diff + src</text>
+  <path d="M 646.0 171.0 Q 677.7 170.2 708.0 171.0" fill="none" stroke="#0284C7" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="648.4" y="146.2" width="58.6" height="20" rx="4" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.1"/><text x="677.7" y="160.2" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0284C7">drafts</text>
+  <path d="M 992.0 171.0 Q 1023.7 172.7 1052.0 171.0" fill="none" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="976.7" y="148.7" width="94.1" height="20" rx="4" fill="#F8FAFC" stroke="#15803D" stroke-width="1.1"/><text x="1023.7" y="162.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#15803D">verified PR</text>
+  <path d="M 304.0 365.0 Q 334.8 367.0 366.0 365.0" fill="none" stroke="#B45309" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="294.9" y="343.0" width="79.9" height="20" rx="4" fill="#F8FAFC" stroke="#B45309" stroke-width="1.1"/><text x="334.8" y="357.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#B45309">&lt;= 6 hops</text>
+  <path d="M 646.0 365.0 Q 675.3 363.9 708.0 365.0" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="635.3" y="339.9" width="79.9" height="20" rx="4" fill="#F8FAFC" stroke="#0369A1" stroke-width="1.1"/><text x="675.3" y="353.9" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">correlate</text>
+  <path d="M 992.0 365.0 Q 1020.5 364.4 1052.0 365.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="966.4" y="340.4" width="108.3" height="20" rx="4" fill="#F8FAFC" stroke="#DC2626" stroke-width="1.1"/><text x="1020.5" y="354.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">dry-run brief</text>
+  <path d="M 506.0 292.0 Q 507.5 267.5 506.0 244.0" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr)"/>
+  <rect x="439.2" y="257.5" width="136.7" height="20" rx="4" fill="#F8FAFC" stroke="#334155" stroke-width="1.1"/><text x="507.5" y="271.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#334155">Bedrock Haiku 4.5</text>
+</svg>

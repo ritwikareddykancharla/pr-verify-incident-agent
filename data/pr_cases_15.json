@@ -1,0 +1,227 @@
+[
+  {
+    "pr_id": "PR-001",
+    "title": "Refactor invoice payload serializer for v2 dashboard",
+    "author": "mchen",
+    "file_path": "services/billing/invoice_serializer.py",
+    "module_name": "invoice_serializer",
+    "bug_category": "schema_break",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_invoice_serializer.py"
+    ],
+    "base_source": "\"\"\"Invoice JSON payload serializer for public Billing API.\"\"\"\n\ndef serialize_invoice(invoice_id: str, amount_cents: int, currency: str = \"USD\") -> dict:\n    if amount_cents < 0:\n        raise ValueError(\"amount_cents must be non-negative\")\n    return {\n        \"invoice_id\": invoice_id,\n        \"amount_cents\": amount_cents,\n        \"currency\": currency.upper(),\n        \"status\": \"open\",\n    }\n",
+    "pr_source": "\"\"\"Invoice JSON payload serializer for public Billing API.\"\"\"\n\ndef serialize_invoice(invoice_id: str, amount_cents: int, currency: str = \"USD\") -> dict:\n    if amount_cents < 0:\n        raise ValueError(\"amount_cents must be non-negative\")\n    return {\n        \"invoice_id\": invoice_id,\n        \"total_cents\": amount_cents,\n        \"currency\": currency.upper(),\n        \"status\": \"open\",\n    }\n",
+    "diff": "--- a/services/billing/invoice_serializer.py\n+++ b/services/billing/invoice_serializer.py\n@@ -5,7 +5,7 @@\n         raise ValueError(\"amount_cents must be non-negative\")\n     return {\n         \"invoice_id\": invoice_id,\n-        \"amount_cents\": amount_cents,\n+        \"total_cents\": amount_cents,\n         \"currency\": currency.upper(),\n         \"status\": \"open\",\n     }\n"
+  },
+  {
+    "pr_id": "PR-002",
+    "title": "Simplify API usage tier boundary check",
+    "author": "akulkarni",
+    "file_path": "services/billing/tier_billing.py",
+    "module_name": "tier_billing",
+    "bug_category": "off_by_one",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_tier_billing.py"
+    ],
+    "base_source": "\"\"\"Metered API billing tier calculator (free up to 1000 requests inclusive).\"\"\"\n\ndef compute_monthly_charge_cents(request_count: int) -> int:\n    if request_count < 0:\n        raise ValueError(\"request_count cannot be negative\")\n    if request_count <= 1000:\n        return 0\n    overage = request_count - 1000\n    return overage * 2\n",
+    "pr_source": "\"\"\"Metered API billing tier calculator (free up to 1000 requests inclusive).\"\"\"\n\ndef compute_monthly_charge_cents(request_count: int) -> int:\n    if request_count < 0:\n        raise ValueError(\"request_count cannot be negative\")\n    if request_count < 1000:\n        return 0\n    overage = request_count - 999\n    return overage * 2\n",
+    "diff": "--- a/services/billing/tier_billing.py\n+++ b/services/billing/tier_billing.py\n@@ -3,7 +3,7 @@\n def compute_monthly_charge_cents(request_count: int) -> int:\n     if request_count < 0:\n         raise ValueError(\"request_count cannot be negative\")\n-    if request_count <= 1000:\n+    if request_count < 1000:\n         return 0\n-    overage = request_count - 1000\n+    overage = request_count - 999\n     return overage * 2\n"
+  },
+  {
+    "pr_id": "PR-003",
+    "title": "Normalize contact email during user profile ingestion",
+    "author": "jrivera",
+    "file_path": "services/identity/profile_parser.py",
+    "module_name": "profile_parser",
+    "bug_category": "null_deref",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_profile_parser.py"
+    ],
+    "base_source": "\"\"\"Parse incoming user profile payloads with optional contact metadata.\"\"\"\n\ndef extract_contact_email(payload: dict) -> str | None:\n    meta = payload.get(\"metadata\") or {}\n    raw = meta.get(\"email\")\n    if not raw:\n        return None\n    return raw.strip().lower()\n",
+    "pr_source": "\"\"\"Parse incoming user profile payloads with optional contact metadata.\"\"\"\n\ndef extract_contact_email(payload: dict) -> str | None:\n    meta = payload.get(\"metadata\") or {}\n    if \"email\" in meta:\n        return meta[\"email\"].strip().lower()\n    return None\n",
+    "diff": "--- a/services/identity/profile_parser.py\n+++ b/services/identity/profile_parser.py\n@@ -2,7 +2,6 @@\n \n def extract_contact_email(payload: dict) -> str | None:\n     meta = payload.get(\"metadata\") or {}\n-    raw = meta.get(\"email\")\n-    if not raw:\n-        return None\n-    return raw.strip().lower()\n+    if \"email\" in meta:\n+        return meta[\"email\"].strip().lower()\n+    return None\n"
+  },
+  {
+    "pr_id": "PR-004",
+    "title": "Remove lock contention from per-tenant quota bucket",
+    "author": "dpatel",
+    "file_path": "services/gateway/quota_limiter.py",
+    "module_name": "quota_limiter",
+    "bug_category": "race_condition",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_quota_limiter.py"
+    ],
+    "base_source": "\"\"\"Thread-safe tenant request quota counter.\"\"\"\n\nimport threading\nimport time\n\n\nclass TenantQuotaLimiter:\n    def __init__(self, limit: int):\n        self.limit = limit\n        self.used = 0\n        self._lock = threading.Lock()\n\n    def try_acquire(self) -> bool:\n        with self._lock:\n            if self.used >= self.limit:\n                return False\n            current = self.used\n            time.sleep(0.0005)\n            self.used = current + 1\n            return True\n",
+    "pr_source": "\"\"\"Thread-safe tenant request quota counter.\"\"\"\n\nimport time\n\n\nclass TenantQuotaLimiter:\n    def __init__(self, limit: int):\n        self.limit = limit\n        self.used = 0\n\n    def try_acquire(self) -> bool:\n        if self.used >= self.limit:\n            return False\n        current = self.used\n        time.sleep(0.0005)\n        self.used = current + 1\n        return True\n",
+    "diff": "--- a/services/gateway/quota_limiter.py\n+++ b/services/gateway/quota_limiter.py\n@@ -1,6 +1,5 @@\n \"\"\"Thread-safe tenant request quota counter.\"\"\"\n \n-import threading\n import time\n \n \n@@ -8,13 +7,11 @@\n     def __init__(self, limit: int):\n         self.limit = limit\n         self.used = 0\n-        self._lock = threading.Lock()\n \n     def try_acquire(self) -> bool:\n-        with self._lock:\n-            if self.used >= self.limit:\n-                return False\n-            current = self.used\n-            time.sleep(0.0005)\n-            self.used = current + 1\n-            return True\n+        if self.used >= self.limit:\n+            return False\n+        current = self.used\n+        time.sleep(0.0005)\n+        self.used = current + 1\n+        return True\n"
+  },
+  {
+    "pr_id": "PR-005",
+    "title": "Clean up maintenance window timestamp parsing",
+    "author": "slin",
+    "file_path": "services/ops/window_scheduler.py",
+    "module_name": "window_scheduler",
+    "bug_category": "timezone",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_window_scheduler.py"
+    ],
+    "base_source": "\"\"\"Evaluate whether a UTC timestamp falls inside a maintenance window.\"\"\"\n\nfrom datetime import datetime, timezone\n\n\ndef is_in_maintenance(now_utc: datetime, window_start_iso: str, window_end_iso: str) -> bool:\n    if now_utc.tzinfo is None:\n        now_utc = now_utc.replace(tzinfo=timezone.utc)\n    start = datetime.fromisoformat(window_start_iso).astimezone(timezone.utc)\n    end = datetime.fromisoformat(window_end_iso).astimezone(timezone.utc)\n    return start <= now_utc < end\n",
+    "pr_source": "\"\"\"Evaluate whether a UTC timestamp falls inside a maintenance window.\"\"\"\n\nfrom datetime import datetime\n\n\ndef is_in_maintenance(now_utc: datetime, window_start_iso: str, window_end_iso: str) -> bool:\n    start = datetime.fromisoformat(window_start_iso).replace(tzinfo=None)\n    end = datetime.fromisoformat(window_end_iso).replace(tzinfo=None)\n    return start <= now_utc < end\n",
+    "diff": "--- a/services/ops/window_scheduler.py\n+++ b/services/ops/window_scheduler.py\n@@ -1,11 +1,9 @@\n \"\"\"Evaluate whether a UTC timestamp falls inside a maintenance window.\"\"\"\n \n-from datetime import datetime, timezone\n+from datetime import datetime\n \n \n def is_in_maintenance(now_utc: datetime, window_start_iso: str, window_end_iso: str) -> bool:\n-    if now_utc.tzinfo is None:\n-        now_utc = now_utc.replace(tzinfo=timezone.utc)\n-    start = datetime.fromisoformat(window_start_iso).astimezone(timezone.utc)\n-    end = datetime.fromisoformat(window_end_iso).astimezone(timezone.utc)\n+    start = datetime.fromisoformat(window_start_iso).replace(tzinfo=None)\n+    end = datetime.fromisoformat(window_end_iso).replace(tzinfo=None)\n     return start <= now_utc < end\n"
+  },
+  {
+    "pr_id": "PR-006",
+    "title": "Optimize cursor slice calculation in feed paginator",
+    "author": "rkim",
+    "file_path": "services/feed/cursor_paginator.py",
+    "module_name": "cursor_paginator",
+    "bug_category": "off_by_one",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_cursor_paginator.py"
+    ],
+    "base_source": "\"\"\"Offset/limit cursor pagination helper for order history API.\"\"\"\n\ndef paginate_items(items: list, offset: int = 0, limit: int = 10) -> dict:\n    if offset < 0 or limit <= 0:\n        raise ValueError(\"offset must be >= 0 and limit > 0\")\n    page = items[offset : offset + limit]\n    next_offset = offset + limit if offset + limit < len(items) else None\n    return {\"items\": page, \"next_offset\": next_offset, \"total\": len(items)}\n",
+    "pr_source": "\"\"\"Offset/limit cursor pagination helper for order history API.\"\"\"\n\ndef paginate_items(items: list, offset: int = 0, limit: int = 10) -> dict:\n    if offset < 0 or limit <= 0:\n        raise ValueError(\"offset must be >= 0 and limit > 0\")\n    page = items[offset : offset + limit - 1]\n    next_offset = offset + limit if offset + limit < len(items) else None\n    return {\"items\": page, \"next_offset\": next_offset, \"total\": len(items)}\n",
+    "diff": "--- a/services/feed/cursor_paginator.py\n+++ b/services/feed/cursor_paginator.py\n@@ -3,6 +3,6 @@\n def paginate_items(items: list, offset: int = 0, limit: int = 10) -> dict:\n     if offset < 0 or limit <= 0:\n         raise ValueError(\"offset must be >= 0 and limit > 0\")\n-    page = items[offset : offset + limit]\n+    page = items[offset : offset + limit - 1]\n     next_offset = offset + limit if offset + limit < len(items) else None\n     return {\"items\": page, \"next_offset\": next_offset, \"total\": len(items)}\n"
+  },
+  {
+    "pr_id": "PR-007",
+    "title": "Streamline outbound webhook HMAC header formatting",
+    "author": "tnguyen",
+    "file_path": "services/webhooks/webhook_signer.py",
+    "module_name": "webhook_signer",
+    "bug_category": "schema_break",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_webhook_signer.py"
+    ],
+    "base_source": "\"\"\"HMAC-SHA256 webhook signature header builder.\"\"\"\n\nimport hashlib\nimport hmac\n\n\ndef build_signature_header(secret: str, timestamp: int, body: str) -> str:\n    payload = f\"{timestamp}.{body}\".encode(\"utf-8\")\n    digest = hmac.new(secret.encode(\"utf-8\"), payload, hashlib.sha256).hexdigest()\n    return f\"t={timestamp},v1={digest}\"\n",
+    "pr_source": "\"\"\"HMAC-SHA256 webhook signature header builder.\"\"\"\n\nimport hashlib\nimport hmac\n\n\ndef build_signature_header(secret: str, timestamp: int, body: str) -> str:\n    payload = f\"{timestamp}.{body}\".encode(\"utf-8\")\n    digest = hmac.new(secret.encode(\"utf-8\"), payload, hashlib.sha256).hexdigest()\n    return f\"{timestamp}:{digest}\"\n",
+    "diff": "--- a/services/webhooks/webhook_signer.py\n+++ b/services/webhooks/webhook_signer.py\n@@ -7,4 +7,4 @@\n def build_signature_header(secret: str, timestamp: int, body: str) -> str:\n     payload = f\"{timestamp}.{body}\".encode(\"utf-8\")\n     digest = hmac.new(secret.encode(\"utf-8\"), payload, hashlib.sha256).hexdigest()\n-    return f\"t={timestamp},v1={digest}\"\n+    return f\"{timestamp}:{digest}\"\n"
+  },
+  {
+    "pr_id": "PR-008",
+    "title": "Inline fallback region lookup in traffic router",
+    "author": "kshah",
+    "file_path": "services/edge/routing_policy.py",
+    "module_name": "routing_policy",
+    "bug_category": "null_deref",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_routing_policy.py"
+    ],
+    "base_source": "\"\"\"Resolve destination region for regional failover policy.\"\"\"\n\ndef select_target_region(rule: dict, healthy_regions: set[str]) -> str:\n    primary = rule[\"primary_region\"]\n    if primary in healthy_regions:\n        return primary\n    fallback = rule.get(\"fallback_region\")\n    if fallback and fallback in healthy_regions:\n        return fallback\n    return \"us-east-1\"\n",
+    "pr_source": "\"\"\"Resolve destination region for regional failover policy.\"\"\"\n\ndef select_target_region(rule: dict, healthy_regions: set[str]) -> str:\n    primary = rule[\"primary_region\"]\n    if primary in healthy_regions:\n        return primary\n    fallback = rule[\"fallback_region\"]\n    if fallback in healthy_regions:\n        return fallback\n    return \"us-east-1\"\n",
+    "diff": "--- a/services/edge/routing_policy.py\n+++ b/services/edge/routing_policy.py\n@@ -4,7 +4,7 @@\n     primary = rule[\"primary_region\"]\n     if primary in healthy_regions:\n         return primary\n-    fallback = rule.get(\"fallback_region\")\n-    if fallback and fallback in healthy_regions:\n+    fallback = rule[\"fallback_region\"]\n+    if fallback in healthy_regions:\n         return fallback\n     return \"us-east-1\"\n"
+  },
+  {
+    "pr_id": "PR-009",
+    "title": "Speed up FX settlement conversion using native floats",
+    "author": "elopez",
+    "file_path": "services/payments/fx_settlement.py",
+    "module_name": "fx_settlement",
+    "bug_category": "precision_loss",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_fx_settlement.py"
+    ],
+    "base_source": "\"\"\"Convert settlement amounts to minor currency units with half-up rounding.\"\"\"\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef convert_to_cents(amount_str: str, fx_rate_str: str) -> int:\n    amount = Decimal(amount_str)\n    rate = Decimal(fx_rate_str)\n    cents = (amount * rate * Decimal(\"100\")).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)\n    return int(cents)\n",
+    "pr_source": "\"\"\"Convert settlement amounts to minor currency units with half-up rounding.\"\"\"\n\n\ndef convert_to_cents(amount_str: str, fx_rate_str: str) -> int:\n    amount = float(amount_str)\n    rate = float(fx_rate_str)\n    return int(amount * rate * 100)\n",
+    "diff": "--- a/services/payments/fx_settlement.py\n+++ b/services/payments/fx_settlement.py\n@@ -1,10 +1,7 @@\n \"\"\"Convert settlement amounts to minor currency units with half-up rounding.\"\"\"\n-\n-from decimal import Decimal, ROUND_HALF_UP\n \n \n def convert_to_cents(amount_str: str, fx_rate_str: str) -> int:\n-    amount = Decimal(amount_str)\n-    rate = Decimal(fx_rate_str)\n-    cents = (amount * rate * Decimal(\"100\")).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)\n-    return int(cents)\n+    amount = float(amount_str)\n+    rate = float(fx_rate_str)\n+    return int(amount * rate * 100)\n"
+  },
+  {
+    "pr_id": "PR-010",
+    "title": "Refactor multi-scope OAuth permission check",
+    "author": "vrao",
+    "file_path": "services/auth/scope_checker.py",
+    "module_name": "scope_checker",
+    "bug_category": "auth_bypass",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_scope_checker.py"
+    ],
+    "base_source": "\"\"\"Enforce that a bearer token holds every required OAuth scope.\"\"\"\n\ndef has_required_scopes(granted_scopes: set[str], required_scopes: set[str]) -> bool:\n    if not required_scopes:\n        return True\n    return all(scope in granted_scopes for scope in required_scopes)\n",
+    "pr_source": "\"\"\"Enforce that a bearer token holds every required OAuth scope.\"\"\"\n\ndef has_required_scopes(granted_scopes: set[str], required_scopes: set[str]) -> bool:\n    if not required_scopes:\n        return True\n    return any(scope in granted_scopes for scope in required_scopes)\n",
+    "diff": "--- a/services/auth/scope_checker.py\n+++ b/services/auth/scope_checker.py\n@@ -3,4 +3,4 @@\n def has_required_scopes(granted_scopes: set[str], required_scopes: set[str]) -> bool:\n     if not required_scopes:\n         return True\n-    return all(scope in granted_scopes for scope in required_scopes)\n+    return any(scope in granted_scopes for scope in required_scopes)\n"
+  },
+  {
+    "pr_id": "PR-011",
+    "title": "Simplify SLA breach check for cross-timezone tickets",
+    "author": "bmorales",
+    "file_path": "services/support/sla_deadline.py",
+    "module_name": "sla_deadline",
+    "bug_category": "timezone",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_sla_deadline.py"
+    ],
+    "base_source": "\"\"\"Compute whether an incident ticket breached its UTC SLA window.\"\"\"\n\nfrom datetime import datetime, timedelta, timezone\n\n\ndef is_sla_breached(created_iso: str, resolved_iso: str, sla_minutes: int) -> bool:\n    created = datetime.fromisoformat(created_iso).astimezone(timezone.utc)\n    resolved = datetime.fromisoformat(resolved_iso).astimezone(timezone.utc)\n    return (resolved - created) > timedelta(minutes=sla_minutes)\n",
+    "pr_source": "\"\"\"Compute whether an incident ticket breached its UTC SLA window.\"\"\"\n\nfrom datetime import datetime, timedelta\n\n\ndef is_sla_breached(created_iso: str, resolved_iso: str, sla_minutes: int) -> bool:\n    created = datetime.fromisoformat(created_iso).replace(tzinfo=None)\n    resolved = datetime.fromisoformat(resolved_iso).replace(tzinfo=None)\n    return (resolved - created) > timedelta(minutes=sla_minutes)\n",
+    "diff": "--- a/services/support/sla_deadline.py\n+++ b/services/support/sla_deadline.py\n@@ -1,9 +1,9 @@\n \"\"\"Compute whether an incident ticket breached its UTC SLA window.\"\"\"\n \n-from datetime import datetime, timedelta, timezone\n+from datetime import datetime, timedelta\n \n \n def is_sla_breached(created_iso: str, resolved_iso: str, sla_minutes: int) -> bool:\n-    created = datetime.fromisoformat(created_iso).astimezone(timezone.utc)\n-    resolved = datetime.fromisoformat(resolved_iso).astimezone(timezone.utc)\n+    created = datetime.fromisoformat(created_iso).replace(tzinfo=None)\n+    resolved = datetime.fromisoformat(resolved_iso).replace(tzinfo=None)\n     return (resolved - created) > timedelta(minutes=sla_minutes)\n"
+  },
+  {
+    "pr_id": "PR-012",
+    "title": "Drop lock wrapper in in-memory idempotency ledger",
+    "author": "ngupta",
+    "file_path": "services/payments/idempotency_store.py",
+    "module_name": "idempotency_store",
+    "bug_category": "race_condition",
+    "has_breaking_bug": true,
+    "existing_tests": [
+      "tests/test_idempotency_store.py"
+    ],
+    "base_source": "\"\"\"Idempotency key reservation store preventing duplicate payment charges.\"\"\"\n\nimport threading\nimport time\n\n\nclass IdempotencyStore:\n    def __init__(self):\n        self._seen: set[str] = set()\n        self._lock = threading.Lock()\n\n    def claim_key(self, key: str) -> bool:\n        with self._lock:\n            if key in self._seen:\n                return False\n            time.sleep(0.0005)\n            self._seen.add(key)\n            return True\n",
+    "pr_source": "\"\"\"Idempotency key reservation store preventing duplicate payment charges.\"\"\"\n\nimport time\n\n\nclass IdempotencyStore:\n    def __init__(self):\n        self._seen: set[str] = set()\n\n    def claim_key(self, key: str) -> bool:\n        if key in self._seen:\n            return False\n        time.sleep(0.0005)\n        self._seen.add(key)\n        return True\n",
+    "diff": "--- a/services/payments/idempotency_store.py\n+++ b/services/payments/idempotency_store.py\n@@ -1,18 +1,15 @@\n \"\"\"Idempotency key reservation store preventing duplicate payment charges.\"\"\"\n \n-import threading\n import time\n \n \n class IdempotencyStore:\n     def __init__(self):\n         self._seen: set[str] = set()\n-        self._lock = threading.Lock()\n \n     def claim_key(self, key: str) -> bool:\n-        with self._lock:\n-            if key in self._seen:\n-                return False\n-            time.sleep(0.0005)\n-            self._seen.add(key)\n-            return True\n+        if key in self._seen:\n+            return False\n+        time.sleep(0.0005)\n+        self._seen.add(key)\n+        return True\n"
+  },
+  {
+    "pr_id": "PR-013",
+    "title": "Add optional max_cap_ms parameter to exponential backoff helper",
+    "author": "cwong",
+    "file_path": "services/resilience/retry_backoff.py",
+    "module_name": "retry_backoff",
+    "bug_category": "contract_safe",
+    "has_breaking_bug": false,
+    "existing_tests": [
+      "tests/test_retry_backoff.py"
+    ],
+    "base_source": "\"\"\"Deterministic exponential backoff delay calculator.\"\"\"\n\ndef compute_backoff_ms(attempt: int, base_ms: int = 100) -> int:\n    if attempt < 0 or base_ms <= 0:\n        raise ValueError(\"attempt must be >= 0 and base_ms > 0\")\n    return min(base_ms * (2 ** attempt), 30000)\n",
+    "pr_source": "\"\"\"Deterministic exponential backoff delay calculator.\"\"\"\n\ndef compute_backoff_ms(attempt: int, base_ms: int = 100, max_cap_ms: int = 30000) -> int:\n    if attempt < 0 or base_ms <= 0 or max_cap_ms <= 0:\n        raise ValueError(\"attempt must be >= 0 and base_ms/max_cap_ms > 0\")\n    return min(base_ms * (2 ** attempt), max_cap_ms)\n",
+    "diff": "--- a/services/resilience/retry_backoff.py\n+++ b/services/resilience/retry_backoff.py\n@@ -1,6 +1,6 @@\n \"\"\"Deterministic exponential backoff delay calculator.\"\"\"\n \n-def compute_backoff_ms(attempt: int, base_ms: int = 100) -> int:\n-    if attempt < 0 or base_ms <= 0:\n-        raise ValueError(\"attempt must be >= 0 and base_ms > 0\")\n-    return min(base_ms * (2 ** attempt), 30000)\n+def compute_backoff_ms(attempt: int, base_ms: int = 100, max_cap_ms: int = 30000) -> int:\n+    if attempt < 0 or base_ms <= 0 or max_cap_ms <= 0:\n+        raise ValueError(\"attempt must be >= 0 and base_ms/max_cap_ms > 0\")\n+    return min(base_ms * (2 ** attempt), max_cap_ms)\n"
+  },
+  {
+    "pr_id": "PR-014",
+    "title": "Refactor p95 health probe summary into helper comprehension",
+    "author": "lpark",
+    "file_path": "services/ops/health_probe.py",
+    "module_name": "health_probe",
+    "bug_category": "contract_safe",
+    "has_breaking_bug": false,
+    "existing_tests": [
+      "tests/test_health_probe.py"
+    ],
+    "base_source": "\"\"\"Summarize probe latency samples into status and p95 latency.\"\"\"\n\ndef summarize_probes(latencies_ms: list[float], slo_ms: float = 250.0) -> dict:\n    if not latencies_ms:\n        return {\"healthy\": True, \"p95_ms\": 0.0, \"count\": 0}\n    ordered = sorted(latencies_ms)\n    idx = min(len(ordered) - 1, int(0.95 * (len(ordered) - 1)))\n    p95 = float(ordered[idx])\n    return {\"healthy\": p95 <= slo_ms, \"p95_ms\": p95, \"count\": len(ordered)}\n",
+    "pr_source": "\"\"\"Summarize probe latency samples into status and p95 latency.\"\"\"\n\ndef _p95_value(ordered: list[float]) -> float:\n    idx = min(len(ordered) - 1, int(0.95 * (len(ordered) - 1)))\n    return float(ordered[idx])\n\n\ndef summarize_probes(latencies_ms: list[float], slo_ms: float = 250.0) -> dict:\n    if not latencies_ms:\n        return {\"healthy\": True, \"p95_ms\": 0.0, \"count\": 0}\n    ordered = sorted(float(v) for v in latencies_ms)\n    p95 = _p95_value(ordered)\n    return {\"healthy\": p95 <= slo_ms, \"p95_ms\": p95, \"count\": len(ordered)}\n",
+    "diff": "--- a/services/ops/health_probe.py\n+++ b/services/ops/health_probe.py\n@@ -1,9 +1,13 @@\n \"\"\"Summarize probe latency samples into status and p95 latency.\"\"\"\n+\n+def _p95_value(ordered: list[float]) -> float:\n+    idx = min(len(ordered) - 1, int(0.95 * (len(ordered) - 1)))\n+    return float(ordered[idx])\n+\n \n def summarize_probes(latencies_ms: list[float], slo_ms: float = 250.0) -> dict:\n     if not latencies_ms:\n         return {\"healthy\": True, \"p95_ms\": 0.0, \"count\": 0}\n-    ordered = sorted(latencies_ms)\n-    idx = min(len(ordered) - 1, int(0.95 * (len(ordered) - 1)))\n-    p95 = float(ordered[idx])\n+    ordered = sorted(float(v) for v in latencies_ms)\n+    p95 = _p95_value(ordered)\n     return {\"healthy\": p95 <= slo_ms, \"p95_ms\": p95, \"count\": len(ordered)}\n"
+  },
+  {
+    "pr_id": "PR-015",
+    "title": "Extract internal segment sanitizer in cache key builder",
+    "author": "hcho",
+    "file_path": "services/cache/cache_key_builder.py",
+    "module_name": "cache_key_builder",
+    "bug_category": "contract_safe",
+    "has_breaking_bug": false,
+    "existing_tests": [
+      "tests/test_cache_key_builder.py"
+    ],
+    "base_source": "\"\"\"Build deterministic colon-delimited Redis cache keys.\"\"\"\n\ndef build_cache_key(namespace: str, entity_id: str, version: int = 1) -> str:\n    ns = namespace.strip().lower()\n    eid = entity_id.strip().lower()\n    if not ns or not eid:\n        raise ValueError(\"namespace and entity_id are required\")\n    return f\"{ns}:v{version}:{eid}\"\n",
+    "pr_source": "\"\"\"Build deterministic colon-delimited Redis cache keys.\"\"\"\n\ndef _clean(segment: str) -> str:\n    return segment.strip().lower()\n\n\ndef build_cache_key(namespace: str, entity_id: str, version: int = 1) -> str:\n    ns = _clean(namespace)\n    eid = _clean(entity_id)\n    if not ns or not eid:\n        raise ValueError(\"namespace and entity_id are required\")\n    return f\"{ns}:v{version}:{eid}\"\n",
+    "diff": "--- a/services/cache/cache_key_builder.py\n+++ b/services/cache/cache_key_builder.py\n@@ -1,8 +1,12 @@\n \"\"\"Build deterministic colon-delimited Redis cache keys.\"\"\"\n \n+def _clean(segment: str) -> str:\n+    return segment.strip().lower()\n+\n+\n def build_cache_key(namespace: str, entity_id: str, version: int = 1) -> str:\n-    ns = namespace.strip().lower()\n-    eid = entity_id.strip().lower()\n+    ns = _clean(namespace)\n+    eid = _clean(entity_id)\n     if not ns or not eid:\n         raise ValueError(\"namespace and entity_id are required\")\n     return f\"{ns}:v{version}:{eid}\"\n"
+  }
+]
